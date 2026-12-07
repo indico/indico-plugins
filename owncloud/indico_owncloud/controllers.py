@@ -6,10 +6,12 @@
 # see the LICENSE file for more details.
 
 import mimetypes
+from urllib.parse import urlsplit
 
 import requests
 from flask import flash, session
 from flask_pluginengine import current_plugin, render_plugin_template
+from werkzeug.exceptions import BadRequest
 
 from indico.core import signals
 from indico.core.db import db
@@ -20,6 +22,7 @@ from indico.modules.attachments.controllers.management.event import RHEventAttac
 from indico.modules.attachments.models.attachments import Attachment, AttachmentFile, AttachmentType
 from indico.modules.attachments.models.folders import AttachmentFolder
 from indico.util.fs import secure_client_filename
+from indico.util.network import validate_request_url
 from indico.web.util import jsonify_data, jsonify_template
 
 from indico_owncloud import _
@@ -30,11 +33,17 @@ class AddAttachmentOwncloudMixin:
     """Add cloud storage attachment."""
 
     def _process(self):
+        from indico_owncloud.plugin import OwncloudPlugin
         form = AddAttachmentOwncloudForm(linked_object=self.object)
         if form.validate_on_submit():
             files = form.data['owncloud_filepicker']['files']
             folder = form.data['folder'] or AttachmentFolder.get_or_create_default(linked_object=self.object)
+            file_host = OwncloudPlugin.settings.get('file_host')
             for f in files:
+                validate_request_url(f)
+                if urlsplit(f).hostname != file_host:
+                    OwncloudPlugin.logger.warning('File URL not on whitelisted host: %s', f.split('?')[0])
+                    raise BadRequest('Prohibited URL found')
                 filename = f.split('/')[-1].split('?')[0]
                 local_filename = secure_client_filename(filename)
                 attachment = Attachment(folder=folder, user=session.user, title=local_filename,

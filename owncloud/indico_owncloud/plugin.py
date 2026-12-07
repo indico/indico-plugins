@@ -17,6 +17,7 @@ from indico.modules.events.sessions.views import WPDisplaySession, WPManageSessi
 from indico.modules.events.timetable.views import WPManageTimetable
 from indico.modules.events.views import WPConferenceDisplay, WPSimpleEventDisplay
 from indico.web.forms.base import IndicoForm
+from indico.web.forms.validators import URL
 
 from indico_owncloud import _
 from indico_owncloud.blueprint import blueprint
@@ -24,7 +25,10 @@ from indico_owncloud.util import is_configured
 
 
 class PluginSettingsForm(IndicoForm):
-    filepicker_url = URLField(_('File-picker URL'), [DataRequired()])
+    filepicker_url = URLField(_('File-picker URL'), [DataRequired(), URL()])
+    file_host = StringField(_('File host'), [DataRequired()],
+                             description=_('The hostname from which the plugin can fetch files '
+                                           'selected in the file picker.'))
     service_name = StringField(_('Service name'), [],
                                description=_('A customized name for the cloud service. If empty, the default '
                                              "'The cloud' will be used."))
@@ -44,6 +48,7 @@ class OwncloudPlugin(IndicoPlugin):
     settings_form = PluginSettingsForm
     default_settings = {
         'filepicker_url': '',
+        'file_host': '',
         'service_name': '',
         'button_icon_url': '',
     }

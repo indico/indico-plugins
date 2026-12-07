@@ -22,6 +22,10 @@ it.
 
 ## Changelog
 
+### 3.3.5
+
+- Add a whitelist for the file retrieval host
+
 ### 3.3.4
 
 - Update translations
