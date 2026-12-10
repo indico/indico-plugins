@@ -1,21 +1,34 @@
 {% extends 'forms/base_widget.html' %}
 
 {% block html %}
-    {% set src = field.filepicker_url + '?userHome=1&style=indico&origin=' + field.origin %}
+    {% set params = {'embed': 'true', 'embed-target': 'inline-attach', 'embed-messages-origin': field.origin,
+                     'hide-logo': 'true'} %}
+    {% set src = field.filepicker_url + '?' + params | urlencode %}
     <div class="i-form-field-fixed-width">
         <input type="hidden" name="{{ field.name }}" id="{{ field.id }}-files" {{ input_args | html_params }}>
-        <span id="{{ field.id }}-container">
+        <span id="{{ field.id }}-container" class="owncloudfilepicker-container">
             <iframe id="{{ field.id }}-file-picker" class="owncloudfilepicker" src="{{ src }}"></iframe>
         </span>
+        <div class="owncloudfilepicker-collect">
+            <button type="button" id="{{ field.id }}-collect" class="i-button icon-plus">
+                {%- trans %}Add to list{% endtrans -%}
+            </button>
+            <span class="form-field-description">
+                {%- trans %}To attach files from several folders, select them in each folder and add them to the list. Files still selected when you click "Add" are attached too.{% endtrans -%}
+            </span>
+        </div>
+        <ul id="{{ field.id }}-list" class="owncloudfilepicker-files"></ul>
     </div>
 {% endblock %}
 
 {% block javascript %}
     <script>
-        document.querySelector('#attachment-owncloudfilepicker-form input[type=submit]').disabled = true;
         setupOwncloudFilePickerWidget({
             filepickerUrl: {{ field.filepicker_url | tojson }},
             fieldId: {{ field.id | tojson }},
+            signingErrorMessage: {{ _('Some of the selected files could not be prepared. Please try again.') | tojson }},
+            nothingSelectedMessage: {{ _('Select one or more files in CERNBox first.') | tojson }},
+            removeLabel: {{ _('Remove from the list') | tojson }},
         });
     </script>
 {% endblock %}
