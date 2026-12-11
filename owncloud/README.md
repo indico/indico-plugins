@@ -6,25 +6,26 @@ shows up in the materials section which enables managers to log into their
 ownCloud account and pick files from their personal storage. Those files will
 be copied as attachments.
 
-## Setting up the ownCloud File-picker
+## Setting up CERNBox
 
-This plugin uses an external [File-picker](https://github.com/owncloud/file-picker)
-iframe.
+This plugin embeds the CERNBox web interface in an iframe, using its
+`inline-attach` embed mode. This mode is a CERNBox addition to ownCloud Web.
+When "Add" is clicked, the plugin asks CERNBox for the selected files, and
+CERNBox answers with signed download URLs. The plugin downloads the files from
+these URLs and stores them as attachments.
 
-It is recommended to set up the File-picker server in the same domain as the
-ownCloud instance, to facilitate authentication. CERNBox provides
-[a wrapper](https://github.com/cernbox/file-picker-wrapper) with a slightly
-modified File-picker which handles message passing to the parent app as well as
-different styling and configuration options.
-
-You can also check out [the docs](https://filepicker.cernbox.cern.ch/docs/) for
-it.
+Set the "CERNBox URL" setting to the CERNBox web URL, for example
+`https://cernbox.cern.ch`. The plugin only downloads files from the host of
+this URL. CERNBox must allow Indico in its `frame-ancestors` CSP directive and
+have URL signing enabled.
 
 ## Changelog
 
 ### 3.3.5
 
 - Add a whitelist for the file retrieval host
+- Embed the CERNBox web interface instead of the separate File-picker, which
+  is being retired
 
 ### 3.3.4
 

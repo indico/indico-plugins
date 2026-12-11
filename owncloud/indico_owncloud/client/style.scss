@@ -7,15 +7,68 @@
 
 @use 'base/palette' as *;
 
-form#attachment-owncloudfilepicker-form.full-width .owncloudfilepicker {
+form#attachment-owncloudfilepicker-form.full-width .owncloudfilepicker-container {
+  position: relative;
+  display: block;
   width: 770px;
-  height: 280px;
-  border: 1px solid $light-gray;
+  height: 400px;
+  overflow: hidden;
+
+  // Rounded corners drawn on top of CERNBox, because with border-radius on this box, Chrome shows a
+  // thin line of the CERNBox background along the corners. They are rounder than the corners of the
+  // CERNBox file panel (15px, so 12px when scaled down), so they cover the background around it.
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 16px;
+    box-shadow: 0 0 0 16px $white;
+    pointer-events: none;
+  }
+}
+
+form#attachment-owncloudfilepicker-form.full-width .owncloudfilepicker-collect,
+form#attachment-owncloudfilepicker-form.full-width .owncloudfilepicker-files {
+  width: 770px;
+}
+
+// CERNBox is made for a bigger window, so it gets one and is scaled down to fit. Its 52px top bar,
+// which only has the search field in embed mode, and the 8px margin on the other sides of the file
+// panel are moved out of view.
+form#attachment-owncloudfilepicker-form.full-width .owncloudfilepicker {
+  width: calc(125% + 16px);
+  height: calc(125% + 60px);
+  transform: scale(0.8) translate(-8px, -52px);
+  transform-origin: 0 0;
 }
 
 .owncloudfilepicker {
   border: 0 none;
   width: 100%;
+}
+
+.owncloudfilepicker-collect {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  margin-top: 0.5em;
+
+  .i-button {
+    flex-shrink: 0;
+  }
+}
+
+.owncloudfilepicker-files {
+  margin: 0.5em 0 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid $light-gray;
+  }
 }
 
 .button-label {
