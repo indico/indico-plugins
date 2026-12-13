@@ -293,6 +293,7 @@ class ZoomPlugin(VCPluginMixin, IndicoPlugin):
         self.connect(signals.plugin.cli, self._extend_indico_cli)
         self.connect(signals.event.times_changed, self._check_meetings)
         self.connect(signals.event.metadata_postprocess, self._event_metadata_postprocess, sender='ical-export')
+        self.connect(signals.event.metadata_postprocess, self._event_api_metadata, sender='http-api')
         self.connect(signals.event.registration_created, self._registration_created)
         self.connect(signals.event.registration_deleted, self._registration_deleted)
         self.connect(signals.event.registration_state_updated, self._registration_state_updated)
@@ -949,6 +950,22 @@ class ZoomPlugin(VCPluginMixin, IndicoPlugin):
             desc = 'Zoom:\n' + '\n'.join(urls)
 
         return {'description': (data['description'] + '\n\n' + desc).strip()}
+
+    def _event_api_metadata(self, sender, event, user=None, **kwargs):
+        meetings = []
+        for room, url, passcode in self._get_event_meetings(event, user):
+            if room.status == VCRoomStatus.deleted:
+                continue
+            meeting = {
+                'name': room.name,
+                'meeting_id': str(room.data['zoom_id']),
+                'join_url': url,
+            }
+            if passcode:
+                meeting['passcode'] = passcode
+            meetings.append(meeting)
+        if meetings:
+            return {'zoom_meetings': meetings}
 
     def _registration_created(self, registration, **kwargs):
         self._queue_registration_sync(registration, remove=False)
