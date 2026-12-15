@@ -5,6 +5,11 @@ gather statistics about the users accessing Indico or specific Indico events.
 
 ## Changelog
 
+### 3.3.5
+
+- Support tracking events and contributions with Matomo custom dimensions instead of custom variables
+  (configurable dimension IDs; leaving them empty keeps the previous custom variable behavior)
+
 ### 3.3.4
 
 - Support Indico running with `CSP_ENABLED = True`

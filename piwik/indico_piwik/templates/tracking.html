@@ -33,9 +33,16 @@
             function track_event() {
                 var event_tracker = Piwik.getTracker(url + 'piwik.php', {{ site_id_events }});
                 event_tracker.enableLinkTracking();
-                event_tracker.setCustomVariable(1, 'Conference', '{{ event_id }}', 'page');
-                {% if contrib_id is defined %}
-                    event_tracker.setCustomVariable(2, 'Contribution', '{{ contrib_id }}', 'page');
+                {% if dimension_id_event %}
+                    event_tracker.setCustomDimension({{ dimension_id_event }}, '{{ event_id }}');
+                    {% if contrib_id is defined and dimension_id_contrib %}
+                        event_tracker.setCustomDimension({{ dimension_id_contrib }}, '{{ contrib_id }}');
+                    {% endif %}
+                {% else %}
+                    event_tracker.setCustomVariable(1, 'Conference', '{{ event_id }}', 'page');
+                    {% if contrib_id is defined %}
+                        event_tracker.setCustomVariable(2, 'Contribution', '{{ contrib_id }}', 'page');
+                    {% endif %}
                 {% endif %}
                 event_tracker.trackPageView();
             }
