@@ -18,6 +18,10 @@ event. This can also be done when a global API key is set in order to override t
 
 ## Changelog
 
+### 3.3.2
+
+- Reject payments with an invalid status code
+
 ### 3.3.1
 
 - Update translations
