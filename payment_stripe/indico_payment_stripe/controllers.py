@@ -127,6 +127,11 @@ class RHStripeSuccess(RHPaymentBase):
         payment_intent = stripe.PaymentIntent.retrieve(payment_intent_id, api_key=self.stripe_api_key)
         payment_method = stripe.PaymentMethod.retrieve(payment_intent.payment_method, api_key=self.stripe_api_key)
         if payment_intent.status != 'succeeded':
+            StripePaymentPlugin.logger.warning(
+                'Unexpected status (%s) on payment intent for registration %r',
+                payment_intent.status,
+                self.registration,
+            )
             raise BadRequest('Payment has not succeeded')
         currency = payment_intent['currency'].upper()
         amount = conv_from_stripe_amount(payment_intent['amount'], currency)
