@@ -41,6 +41,8 @@ class PiwikPlugin(IndicoPlugin):
         'site_id_events': 2,
         'cache_ttl': 3600,
         'use_only_server_url': True,
+        'dimension_id_event': None,
+        'dimension_id_contrib': None,
     }
 
     def init(self):
@@ -76,7 +78,9 @@ class PiwikPlugin(IndicoPlugin):
         site_id_events = PiwikPlugin.settings.get('site_id_events')
         if not self.settings.get('enabled_for_events') or not site_id_events:
             return {}
-        params = {'site_id_events': site_id_events}
+        params = {'site_id_events': site_id_events,
+                  'dimension_id_event': self.settings.get('dimension_id_event'),
+                  'dimension_id_contrib': self.settings.get('dimension_id_contrib')}
         if request.blueprint in ('event', 'events', 'contributions') and 'event_id' in request.view_args:
             params['event_id'] = request.view_args['event_id']
             contrib_id = request.view_args.get('contrib_id')

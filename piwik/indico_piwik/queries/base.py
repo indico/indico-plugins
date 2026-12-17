@@ -49,12 +49,20 @@ class PiwikQueryReportEventBase(PiwikQueryReportBase):
         return super().call(module='API', date=[self.start_date, self.end_date], **query_params)
 
     def get_segmentation(self):
-        segmentation = {'customVariablePageName1': ('==', 'Conference'),
-                        'customVariablePageValue1': ('==', self.event_id)}
+        from indico_piwik.plugin import PiwikPlugin
+        dimension_id_event = PiwikPlugin.settings.get('dimension_id_event')
+        dimension_id_contrib = PiwikPlugin.settings.get('dimension_id_contrib')
 
-        if self.contrib_id:
-            segmentation['customVariablePageName2'] = ('==', 'Contribution')
-            segmentation['customVariablePageValue2'] = ('==', self.contrib_id)
+        if dimension_id_event:
+            segmentation = {f'dimension{dimension_id_event}': ('==', self.event_id)}
+            if self.contrib_id and dimension_id_contrib:
+                segmentation[f'dimension{dimension_id_contrib}'] = ('==', self.contrib_id)
+        else:
+            segmentation = {'customVariablePageName1': ('==', 'Conference'),
+                            'customVariablePageValue1': ('==', self.event_id)}
+            if self.contrib_id:
+                segmentation['customVariablePageName2'] = ('==', 'Contribution')
+                segmentation['customVariablePageValue2'] = ('==', self.contrib_id)
 
         segments = set()
         for name, (equality, value) in segmentation.items():
