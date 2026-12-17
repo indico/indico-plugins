@@ -25,10 +25,9 @@ from indico_owncloud.util import is_configured
 
 
 class PluginSettingsForm(IndicoForm):
-    filepicker_url = URLField(_('File-picker URL'), [DataRequired(), URL()])
-    file_host = StringField(_('File host'), [DataRequired()],
-                             description=_('The hostname from which the plugin can fetch files '
-                                           'selected in the file picker.'))
+    filepicker_url = URLField(_('CERNBox URL'), [DataRequired(), URL()],
+                              description=_('The URL of the CERNBox web interface, which is embedded to pick '
+                                            'the files. The files are only downloaded from its host.'))
     service_name = StringField(_('Service name'), [],
                                description=_('A customized name for the cloud service. If empty, the default '
                                              "'The cloud' will be used."))
@@ -48,7 +47,6 @@ class OwncloudPlugin(IndicoPlugin):
     settings_form = PluginSettingsForm
     default_settings = {
         'filepicker_url': '',
-        'file_host': '',
         'service_name': '',
         'button_icon_url': '',
     }
