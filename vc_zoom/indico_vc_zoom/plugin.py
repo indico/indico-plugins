@@ -293,6 +293,7 @@ class ZoomPlugin(VCPluginMixin, IndicoPlugin):
         self.connect(signals.plugin.cli, self._extend_indico_cli)
         self.connect(signals.event.times_changed, self._check_meetings)
         self.connect(signals.event.metadata_postprocess, self._event_metadata_postprocess, sender='ical-export')
+        self.connect(signals.event.metadata_postprocess, self._event_api_metadata, sender='http-api')
         self.connect(signals.event.registration_created, self._registration_created)
         self.connect(signals.event.registration_deleted, self._registration_deleted)
         self.connect(signals.event.registration_state_updated, self._registration_state_updated)
@@ -906,11 +907,11 @@ class ZoomPlugin(VCPluginMixin, IndicoPlugin):
             return
         return render_plugin_template('room_labels.html', vc_room=vc_room)
 
-    def _event_metadata_postprocess(self, sender, event, data, user=None, skip_access_check=False, **kwargs):
-        html = 'description' in kwargs.get('html_fields', ())
-        items = []
+    def _iter_event_meetings(self, event, user, *, skip_access_check=False):
+        """Yield each visible meeting with its join URL and any visible passcode."""
         for assoc in event.vc_room_associations:
-            if not assoc.show or assoc.vc_room.type != 'zoom':
+            room = assoc.vc_room
+            if not assoc.show or room.type != 'zoom':
                 continue
             visibility = assoc.data.get('password_visibility', 'logged_in')
             if (
@@ -920,16 +921,20 @@ class ZoomPlugin(VCPluginMixin, IndicoPlugin):
                 (visibility == 'registered' and user is not None and event.is_user_registered(user)) or
                 event.can_manage(user)
             ):
-                url = assoc.vc_room.data['url']
+                url = room.data['url']
                 if user is not None:
-                    if personalized_url := self.get_personalized_join_url(assoc.vc_room, assoc, user):
+                    if personalized_url := self.get_personalized_join_url(room, assoc, user):
                         url = personalized_url
-                items.append((assoc.vc_room.name, url))
+                yield room, url, room.data.get('password')
             elif visibility == 'no_one':
                 # XXX: Not sure if showing this is useful, but on the event page we show the join link
                 # with no passcode as well, so let's keep the logic identical here.
-                items.append((assoc.vc_room.name, assoc.vc_room.data['public_url']))
+                yield room, room.data['public_url'], None
 
+    def _event_metadata_postprocess(self, sender, event, data, user=None, skip_access_check=False, **kwargs):
+        html = 'description' in kwargs.get('html_fields', ())
+        meetings = self._iter_event_meetings(event, user, skip_access_check=skip_access_check)
+        items = [(room.name, url) for room, url, _passcode in meetings]
         if not items:
             return
 
@@ -945,6 +950,22 @@ class ZoomPlugin(VCPluginMixin, IndicoPlugin):
             desc = 'Zoom:\n' + '\n'.join(urls)
 
         return {'description': (data['description'] + '\n\n' + desc).strip()}
+
+    def _event_api_metadata(self, sender, event, user=None, **kwargs):
+        meetings = []
+        for room, url, passcode in self._iter_event_meetings(event, user):
+            if room.status == VCRoomStatus.deleted:
+                continue
+            meeting = {
+                'name': room.name,
+                'meeting_id': str(room.data['zoom_id']),
+                'join_url': url,
+            }
+            if passcode:
+                meeting['passcode'] = passcode
+            meetings.append(meeting)
+        if meetings:
+            return {'zoom_meetings': meetings}
 
     def _registration_created(self, registration, **kwargs):
         self._queue_registration_sync(registration, remove=False)
