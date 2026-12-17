@@ -907,7 +907,7 @@ class ZoomPlugin(VCPluginMixin, IndicoPlugin):
             return
         return render_plugin_template('room_labels.html', vc_room=vc_room)
 
-    def _get_event_meetings(self, event, user, *, skip_access_check=False):
+    def _iter_event_meetings(self, event, user, *, skip_access_check=False):
         """Yield each visible meeting with its join URL and any visible passcode."""
         for assoc in event.vc_room_associations:
             room = assoc.vc_room
@@ -933,7 +933,7 @@ class ZoomPlugin(VCPluginMixin, IndicoPlugin):
 
     def _event_metadata_postprocess(self, sender, event, data, user=None, skip_access_check=False, **kwargs):
         html = 'description' in kwargs.get('html_fields', ())
-        meetings = self._get_event_meetings(event, user, skip_access_check=skip_access_check)
+        meetings = self._iter_event_meetings(event, user, skip_access_check=skip_access_check)
         items = [(room.name, url) for room, url, _passcode in meetings]
         if not items:
             return
@@ -953,7 +953,7 @@ class ZoomPlugin(VCPluginMixin, IndicoPlugin):
 
     def _event_api_metadata(self, sender, event, user=None, **kwargs):
         meetings = []
-        for room, url, passcode in self._get_event_meetings(event, user):
+        for room, url, passcode in self._iter_event_meetings(event, user):
             if room.status == VCRoomStatus.deleted:
                 continue
             meeting = {

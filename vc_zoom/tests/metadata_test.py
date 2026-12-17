@@ -106,6 +106,15 @@ def test_api_logged_in(test_client, dummy_event, create_meeting, dummy_personal_
     assert 'zoom_meetings' not in _export(test_client, dummy_event)
 
 
+def test_api_passcode_without_one_click_join(test_client, dummy_event, create_meeting):
+    room = create_meeting(dummy_event).vc_room
+    url = 'https://example.com/j/123'
+    room.data = {**room.data, **get_url_data_args(url)}
+    [meeting] = _export(test_client, dummy_event)['zoom_meetings']
+    assert meeting['join_url'] == url
+    assert meeting['passcode'] == 'code123'
+
+
 def test_api_manager(test_client, dummy_event, create_meeting, dummy_personal_token, dummy_user):
     dummy_event.update_principal(dummy_user, full_access=True)
     create_meeting(dummy_event, visibility='no_one')
