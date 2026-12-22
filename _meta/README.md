@@ -8,6 +8,13 @@ a single package that can be installed and updated easily.
 
 ## Changelog
 
+### 3.3.9
+
+- Require Indico v3.3.15
+- Update `indico-plugin-owncloud`
+- Update `indico-plugin-payment-stripe`
+- Update `indico-plugin-vc-zoom`
+
 ### 3.3.8
 
 - Require Indico v3.3.14
