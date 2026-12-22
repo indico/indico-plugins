@@ -16,6 +16,7 @@
 - Fix automatic registration not working for webinars created with it enabled
 - Stop logging an error each time a webinar is looked up in Zoom
 - Fix webinar registrants synced one at a time staying pending approval in Zoom
+- Include Zoom meetings linked to the event in the HTTP API (`zoom_meetings`)
 
 ### 3.3.7
 
