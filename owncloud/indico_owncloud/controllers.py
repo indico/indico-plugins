@@ -6,7 +6,7 @@
 # see the LICENSE file for more details.
 
 import mimetypes
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 
 import requests
 from flask import flash, session
@@ -38,13 +38,15 @@ class AddAttachmentOwncloudMixin:
         if form.validate_on_submit():
             files = form.data['owncloud_filepicker']['files']
             folder = form.data['folder'] or AttachmentFolder.get_or_create_default(linked_object=self.object)
-            file_host = OwncloudPlugin.settings.get('file_host')
+            # CERNBox signs download URLs on its own host
+            file_host = urlsplit(OwncloudPlugin.settings.get('filepicker_url')).hostname
             for f in files:
                 validate_request_url(f)
                 if urlsplit(f).hostname != file_host:
                     OwncloudPlugin.logger.warning('File URL not on whitelisted host: %s', f.split('?')[0])
                     raise BadRequest('Prohibited URL found')
-                filename = f.split('/')[-1].split('?')[0]
+                # the path of the signed download URLs is percent-encoded
+                filename = unquote(f.split('/')[-1].split('?')[0])
                 local_filename = secure_client_filename(filename)
                 attachment = Attachment(folder=folder, user=session.user, title=local_filename,
                                         type=AttachmentType.file, protection_mode=form.data['protection_mode'])
